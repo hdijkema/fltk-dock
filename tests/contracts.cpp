@@ -56,6 +56,22 @@ int main(int argc, char **argv)
             auto &a = host->add_panel("a", "Browser", *new Content(destroyed), fltk_dock::Side::Left, 220);
             auto &b = host->add_panel("b", "Queries", *new Content(destroyed), fltk_dock::Side::Right, 240);
             auto &c = host->add_panel("c", "History", *new Content(destroyed), fltk_dock::Side::Bottom, 180);
+            int resized = 0;
+            a.resize_callback([&] {
+                ++resized;
+                require(a.content().x() == a.x()+1 && a.content().y() == a.y()+28 &&
+                        a.content().w() == a.w()-2 && a.content().h() == a.h()-29,
+                        "Resize hook ran before content received its final bounds");
+            });
+            require(resized == 0, "Registering a resize hook emitted a notification");
+            a.resize(a.x(),a.y(),a.w(),a.h());
+            require(resized == 0, "Identical panel bounds emitted a notification");
+            host->resize(0,0,1000,680);
+            require(resized > 0, "Host geometry did not notify panel content");
+            a.resize_callback({});
+            const auto notifications = resized;
+            host->resize(0,0,1000,700);
+            require(resized == notifications, "Cleared resize hook was still called");
             window.end();
             window.resizable(host);
             require(center->w() == 530 && center->h() == 515, "Center receives remaining edge layout");

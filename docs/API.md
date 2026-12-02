@@ -224,3 +224,15 @@ library's declared API; inherited FLTK methods and private implementation helper
 are outside its scope. Keep it aligned with header changes. Windows is the local
 validation target; this reference does not establish macOS/Linux runtime or
 clean-machine distribution validation.
+
+## Content resize hook, SDK 0.2
+
+Panel::resize_callback(std::function<void()>) stores an optional GUI-thread hook.
+Registration is silent; changed bounds notify after content receives final inset
+geometry. Identical bounds do not notify. Clear with {} before a borrowed receiver
+dies. The hook must not destroy/reparent panels or reenter docking. Rebuild static
+consumers because Panel private layout grew. See
+[decision](adr/001-panel-resize-notification.md),
+[public contract](../include/fltk_dock.h.design.md) and
+[implementation](../src/fltk_dock.cpp.design.md). No document or persistence policy
+is introduced.

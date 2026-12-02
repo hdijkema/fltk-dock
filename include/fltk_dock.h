@@ -5,6 +5,7 @@
 #include <chrono>
 #include <string>
 #include <vector>
+#include <functional>
 #include "fltk_dock_tabs.h"
 
 namespace fltk_dock
@@ -58,6 +59,9 @@ class Panel : public Fl_Group
         return *content_;
     }
     void resize(int, int, int, int) override;
+    // Optional GUI-thread notification after content receives new bounds. Silent
+    // registration; callback must not destroy/reparent panels or reenter docking.
+    void resize_callback(std::function<void()> callback) { resized_ = std::move(callback); }
     int handle(int) override;
 
   protected:
@@ -71,6 +75,7 @@ class Panel : public Fl_Group
     Fl_Widget *content_;
     Fl_Double_Window *floating_ = nullptr;
     PanelState state_;
+    std::function<void()> resized_;
     bool dragging_ = false;
     int press_x_ = 0, press_y_ = 0, offset_x_ = 0, offset_y_ = 0, pressed_button_ = 0;
     void menu();

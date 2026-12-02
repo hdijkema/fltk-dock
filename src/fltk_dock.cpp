@@ -61,10 +61,12 @@ Panel::~Panel()
 
 void Panel::resize(int x, int y, int w, int h)
 {
+    const bool changed = x != this->x() || y != this->y() || w != this->w() || h != this->h();
     Fl_Widget::resize(x, y, w, h);
     content_->resize(x + 1, y + title_height, std::max(1, w - 2), std::max(1, h - title_height - 1));
     init_sizes();
     redraw();
+    if (changed && resized_) resized_();
 }
 
 // Paint a desktop title strip around existing content; the right controls float/dock and hide the pane.

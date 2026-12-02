@@ -96,3 +96,15 @@ The homepage and documentation header include a native HTML `details` dropdown
 before the theme button, linking to the other four library homepages. It uses
 ordinary links and works without JavaScript. Update both headers when the
 library list changes.
+
+## Content resize hook, SDK 0.2
+
+Panel::resize_callback(std::function<void()>) stores an optional GUI-thread hook.
+Registration is silent; changed bounds notify after content receives final inset
+geometry. Identical bounds do not notify. Clear with {} before a borrowed receiver
+dies. The hook must not destroy/reparent panels or reenter docking. Rebuild static
+consumers because Panel private layout grew. See
+[decision](adr/001-panel-resize-notification.md),
+[public contract](../include/fltk_dock.h.design.md) and
+[implementation](../src/fltk_dock.cpp.design.md). No document or persistence policy
+is introduced.
