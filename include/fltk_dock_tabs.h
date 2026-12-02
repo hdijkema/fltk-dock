@@ -24,5 +24,6 @@ class Tabs : public Fl_Tabs
     Panel *dragged_ = nullptr;
     int press_x_ = 0, press_y_ = 0;
     bool moved_ = false;
+    bool content_press_ = false;
 };
 } // namespace fltk_dock

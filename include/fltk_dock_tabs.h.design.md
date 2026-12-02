@@ -1,0 +1,11 @@
+# Native rectangular tabs
+
+Tabs extends Fl_Tabs. Children and keyboard/page selection remain native; optional
+Panel drags route to the owning Host. Drawing/hit_close share padded tab bounds.
+resize reserves a 30px strip and resets horizontal offset before fitting pages.
+
+content_press_ is per-instance native content input state. It avoids FLTK 1.4's
+shared function-static tab forwarding across nested tab widgets. A fully fitting
+strip does not scroll horizontally; an overflowing strip retains native pull-down
+behavior. New private state requires rebuilding static-library consumers together
+with the 0.2.2 header. GUI-thread only, children owned by native Fl_Tabs.

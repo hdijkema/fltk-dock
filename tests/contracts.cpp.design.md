@@ -5,3 +5,7 @@ Synthetic native Host/Panel/Tabs scenarios own all data, windows and event injec
 ## Child-only damage, 0.2.1
 
 A native child-only label/redraw capture must byte-match a forced full window repaint. This catches accidental whole-panel erase independently of Typelior, before existing drag/tab/float/window-close scenarios.
+
+Version 0.2.2 also qualifies nested native checkbox input and non-overflow wheel
+clamping. Static consumers must rebuild with matching headers; public signatures
+and FLTK ownership/selection contracts remain unchanged.

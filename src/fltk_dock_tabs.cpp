@@ -44,6 +44,29 @@ void Tabs::resize(int x, int y, int w, int h)
 // Reuse Fl_Tabs to select pages; intercept only completed drags of dock Panel pages.
 int Tabs::handle(int event)
 {
+    // FLTK 1.4 keeps tab-drag forwarding in function-static variables shared by
+    // nested Fl_Tabs. Content presses belong to the native child group directly.
+    if (event == FL_PUSH && !hit_tabs_area(Fl::event_x(), Fl::event_y()))
+    {
+        content_press_ = true;
+        return Fl_Group::handle(event);
+    }
+    if ((event == FL_DRAG || event == FL_RELEASE) && content_press_)
+    {
+        if (event == FL_RELEASE) content_press_ = false;
+        return Fl_Group::handle(event);
+    }
+    // Native wheel clamping can produce a positive offset when there is no
+    // overflow, even for a vertical wheel event. A fully fitting strip stays put.
+    if (event == FL_MOUSEWHEEL && hit_tabs_area(Fl::event_x(), Fl::event_y()))
+    {
+        tab_positions();
+        if (!children() || tab_pos[children()] <= w())
+        {
+            if (tab_offset) { tab_offset = 0; redraw_tabs(); }
+            return 1;
+        }
+    }
     if (event == FL_PUSH && Fl::event_button() == FL_LEFT_MOUSE && Fl::event_y() < y() + 30)
     {
         auto *page = which(Fl::event_x(), Fl::event_y());
@@ -75,7 +98,9 @@ int Tabs::handle(int event)
             return 1;
         }
     }
-    return Fl_Tabs::handle(event);
+    const int handled = Fl_Tabs::handle(event);
+    if (tab_offset > 0) { tab_offset = 0; redraw_tabs(); }
+    return handled;
 }
 
 // Draw each tab inside FLTK's tab clipping region; no platform theme or widget ownership is changed.

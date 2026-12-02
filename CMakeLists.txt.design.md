@@ -5,3 +5,7 @@ Build/export the existing C++17 static fltk-dock target against FLTK 1.4.5, opti
 ## Child-only damage, 0.2.1
 
 SDK 0.2.1 records the backward-compatible native paint correction. Typelior installed discovery requires that patch to avoid loading the previous partial-damage bug.
+
+Version 0.2.2 also qualifies nested native checkbox input and non-overflow wheel
+clamping. Static consumers must rebuild with matching headers; public signatures
+and FLTK ownership/selection contracts remain unchanged.

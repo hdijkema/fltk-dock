@@ -1,6 +1,7 @@
 #include <fltk_dock.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
+#include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_PNG_Image.H>
 #include <filesystem>
@@ -26,6 +27,11 @@ struct Content : Fl_Box
     {
         ++destroyed;
     }
+};
+struct TestTabs : fltk_dock::Tabs
+{
+    using fltk_dock::Tabs::Tabs;
+    int offset() const { return tab_offset; }
 };
 
 // Exercise our own event handlers through FLTK's dispatcher; no operating-system input is injected.
@@ -222,6 +228,31 @@ int main(int argc, char **argv)
         while (std::chrono::steady_clock::now() < drained)
             Fl::wait(0.01);
         require(destroyed == 4, "Host destroys docked and floating content exactly once");
+        {
+            Fl_Double_Window nested(700,400,"Nested tab input");
+            auto *outer = new TestTabs(0,0,700,400);
+            auto *page = new Fl_Group(1,30,698,369,"Query");
+            auto *inner = new TestTabs(10,55,670,320);
+            auto *options = new Fl_Group(11,85,668,289,"Execution plan");
+            auto *check = new Fl_Check_Button(24,105,200,26,"ANALYZE");
+            options->end(); inner->end(); page->end(); outer->end(); nested.end();
+            nested.show(); Fl::check();
+            for(int i=0;i<4;++i)
+            {
+                const int before=check->value();
+                mouse(nested,FL_PUSH,check->x()+8,check->y()+12);
+                mouse(nested,FL_RELEASE,check->x()+8,check->y()+12);
+                require(check->value()!=before,"Nested tab body forwards native checkbox presses/releases");
+            }
+            Fl::e_x=inner->x()+18; Fl::e_y=inner->y()+12;
+            for(int dx : {0,-1,1,0})
+            {
+                Fl::e_dx=dx; Fl::e_dy=1;
+                Fl::handle(FL_MOUSEWHEEL,&nested);
+                require(inner->offset()==0,"Fitting nested tabs cannot move right on wheel events");
+            }
+            Fl::e_dx=Fl::e_dy=0; nested.hide();
+        }
         std::cout << "Docking contracts passed\n";
     }
     catch (const std::exception &error)
