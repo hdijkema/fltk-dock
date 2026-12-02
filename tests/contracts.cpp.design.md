@@ -1,3 +1,7 @@
 # tests/contracts.cpp design
 
 Synthetic native Host/Panel/Tabs scenarios own all data, windows and event injection. New cases verify silent resize registration/identical bounds, content geometry established before hook, and clearing the hook. Existing drag/float/redock/tab/owner-hide and image artifacts remain. Explicit output directory is test-owned; no user documents/preferences/clipboard are accessed.
+
+## Child-only damage, 0.2.1
+
+A native child-only label/redraw capture must byte-match a forced full window repaint. This catches accidental whole-panel erase independently of Typelior, before existing drag/tab/float/window-close scenarios.

@@ -108,3 +108,11 @@ consumers because Panel private layout grew. See
 [public contract](../include/fltk_dock.h.design.md) and
 [implementation](../src/fltk_dock.cpp.design.md). No document or persistence policy
 is introduced.
+
+## Preserve partial child pixels, 0.2.1
+
+Panel framing paints only under FL_DAMAGE_ALL. Native draw_children then updates
+the requested content damage. Clearing the entire background on every child hover
+erased untouched cells. A strict real-window partial/full capture regression
+qualifies the correction independently; Typelior repeats it with table cells/DPI.
+Window preference utilities live separately in fltk-utils, not this docking API.

@@ -72,22 +72,27 @@ void Panel::resize(int x, int y, int w, int h)
 // Paint a desktop title strip around existing content; the right controls float/dock and hide the pane.
 void Panel::draw()
 {
-    draw_box();
-    fl_color(color());
-    fl_rectf(x(), y(), w(), title_height);
-    fl_color(fl_color_average(color(), labelcolor(), 0.7f));
-    fl_rect(x(), y(), w(), h());
-    fl_color(labelcolor());
-    fl_font(labelfont(), labelsize());
-    fl_push_clip(x() + 8, y(), std::max(0, w() - 62), title_height);
-    fl_draw(label() ? label() : "", x() + 8, y(), w() - 64, title_height, FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-    fl_pop_clip();
-    const int right = x() + w() - 14, middle = y() + title_height / 2;
-    fl_line(right - 3, middle - 3, right + 3, middle + 3);
-    fl_line(right - 3, middle + 3, right + 3, middle - 3);
-    fl_rect(right - 28, middle - 4, 9, 8);
-    if (!is_floating())
-        fl_line(right - 25, middle - 7, right - 16, middle - 7);
+    // Child-only damage must preserve every untouched content pixel. Painting
+    // the whole frame background here would erase partially redrawn table rows.
+    if (damage() & FL_DAMAGE_ALL)
+    {
+        draw_box();
+        fl_color(color());
+        fl_rectf(x(), y(), w(), title_height);
+        fl_color(fl_color_average(color(), labelcolor(), 0.7f));
+        fl_rect(x(), y(), w(), h());
+        fl_color(labelcolor());
+        fl_font(labelfont(), labelsize());
+        fl_push_clip(x() + 8, y(), std::max(0, w() - 62), title_height);
+        fl_draw(label() ? label() : "", x() + 8, y(), w() - 64, title_height, FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+        fl_pop_clip();
+        const int right = x() + w() - 14, middle = y() + title_height / 2;
+        fl_line(right - 3, middle - 3, right + 3, middle + 3);
+        fl_line(right - 3, middle + 3, right + 3, middle - 3);
+        fl_rect(right - 28, middle - 4, 9, 8);
+        if (!is_floating())
+            fl_line(right - 25, middle - 7, right - 16, middle - 7);
+    }
     draw_children();
 }
 

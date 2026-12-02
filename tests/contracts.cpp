@@ -8,6 +8,8 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <cstring>
+#include <FL/fl_draw.H>
 
 namespace
 {
@@ -114,6 +116,18 @@ int main(int argc, char **argv)
             host->resize(0, 0, 1000, 700);
             window.show();
             Fl::check();
+            // A single child redraw must preserve every other panel/content pixel.
+            a.content().copy_label("Only this content changed"); a.content().redraw(); Fl::flush();
+            std::unique_ptr<Fl_RGB_Image> partial(fl_capture_window(&window,0,0,window.w(),window.h()));
+            window.redraw(); Fl::flush();
+            std::unique_ptr<Fl_RGB_Image> complete(fl_capture_window(&window,0,0,window.w(),window.h()));
+            require(partial && complete && partial->data_w()==complete->data_w() && partial->data_h()==complete->data_h(),
+                    "Cannot capture native dock damage fixture");
+            const int bytes=partial->data_w()*partial->d();
+            const int stride_a=partial->ld() ? partial->ld() : bytes, stride_b=complete->ld() ? complete->ld() : bytes;
+            for(int y=0;y<partial->data_h();++y)
+                require(!std::memcmp(partial->data()[0]+y*stride_a,complete->data()[0]+y*stride_b,bytes),
+                        "Child-only panel repaint differs from a full native repaint");
             mouse(window, FL_PUSH, a.x() + 50, a.y() + 14);
             mouse(window, FL_DRAG, host->w() / 2, host->h() - 4);
             mouse(window, FL_RELEASE, host->w() / 2, host->h() - 4);
