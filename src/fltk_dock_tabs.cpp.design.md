@@ -14,3 +14,12 @@ a wheel event when content is narrower than its strip.
 The native contract fixture toggles a real checkbox repeatedly through nested tabs
 and dispatches wheel events with zero/positive/negative horizontal deltas. No OS
 input is injected; docking/ownership scenarios remain in the same suite.
+
+## Single-click gestures, 0.2.3
+
+Every FL_PUSH resets content_press_ from that press's hit area. Native child
+widgets can receive their release directly from FLTK, bypassing tab ancestors;
+those ancestors must not carry their content flag into a later tab-label gesture.
+The correction retains native selection, close buttons, keyboard and overflow,
+with the existing dock drag handling. The nested native fixture fails before the
+fix and passes after it, alternating field/checkbox input and document/output tabs.

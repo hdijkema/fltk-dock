@@ -9,3 +9,7 @@ SDK 0.2.1 records the backward-compatible native paint correction. Typelior inst
 Version 0.2.2 also qualifies nested native checkbox input and non-overflow wheel
 clamping. Static consumers must rebuild with matching headers; public signatures
 and FLTK ownership/selection contracts remain unchanged.
+
+Version 0.2.3 qualifies single-click selection after native nested child input.
+The installed package consumer requires that patch and runs the same native
+contract suite, including docking/drag/close and wheel regression scenarios.

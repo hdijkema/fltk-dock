@@ -9,3 +9,7 @@ shared function-static tab forwarding across nested tab widgets. A fully fitting
 strip does not scroll horizontally; an overflowing strip retains native pull-down
 behavior. New private state requires rebuilding static-library consumers together
 with the 0.2.2 header. GUI-thread only, children owned by native Fl_Tabs.
+
+Version 0.2.3 resets content routing for each new press, because a native child's
+release need not visit the tab ancestor. Public API and member layout are unchanged;
+selection/close/overflow remain native. Static consumers need the updated library.

@@ -2,6 +2,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Input.H>
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_PNG_Image.H>
 #include <filesystem>
@@ -32,6 +33,13 @@ struct TestTabs : fltk_dock::Tabs
 {
     using fltk_dock::Tabs::Tabs;
     int offset() const { return tab_offset; }
+    int center(Fl_Widget &page)
+    {
+        tab_positions();
+        const int index=find(&page);
+        require(index<children(),"Tab label belongs to its strip");
+        return x()+tab_pos[index]+tab_offset+tab_width[index]/2;
+    }
 };
 
 // Exercise our own event handlers through FLTK's dispatcher; no operating-system input is injected.
@@ -235,7 +243,12 @@ int main(int argc, char **argv)
             auto *inner = new TestTabs(10,55,670,320);
             auto *options = new Fl_Group(11,85,668,289,"Execution plan");
             auto *check = new Fl_Check_Button(24,105,200,26,"ANALYZE");
-            options->end(); inner->end(); page->end(); outer->end(); nested.end();
+            options->end();
+            auto *messages=new Fl_Group(11,85,668,289,"Messages");
+            auto *input=new Fl_Input(24,105,200,26); messages->end();
+            inner->end(); page->end();
+            auto *other=new Fl_Group(1,30,698,369,"Other query"); other->end();
+            outer->end(); nested.end();
             nested.show(); Fl::check();
             for(int i=0;i<4;++i)
             {
@@ -251,7 +264,29 @@ int main(int argc, char **argv)
                 Fl::handle(FL_MOUSEWHEEL,&nested);
                 require(inner->offset()==0,"Fitting nested tabs cannot move right on wheel events");
             }
-            Fl::e_dx=Fl::e_dy=0; nested.hide();
+            Fl::e_dx=Fl::e_dy=0;
+            // A native child consumes release directly, so its tab ancestors may
+            // see the next press without ever seeing the previous release.
+            for(int i=0;i<4;++i)
+            {
+                mouse(nested,FL_PUSH,check->x()+8,check->y()+12);
+                mouse(nested,FL_RELEASE,check->x()+8,check->y()+12);
+                const int mx=inner->center(*messages),my=inner->y()+14;
+                mouse(nested,FL_PUSH,mx,my); mouse(nested,FL_RELEASE,mx,my);
+                require(inner->value()==messages,"One tab click after child input must select the other nested page");
+                mouse(nested,FL_PUSH,input->x()+20,input->y()+12);
+                mouse(nested,FL_RELEASE,input->x()+20,input->y()+12);
+                const int ox=outer->center(*other),oy=outer->y()+14;
+                mouse(nested,FL_PUSH,ox,oy); mouse(nested,FL_RELEASE,ox,oy);
+                require(outer->value()==other,"One document tab click after nested input must select the other document");
+                const int px=outer->center(*page);
+                mouse(nested,FL_PUSH,px,oy); mouse(nested,FL_RELEASE,px,oy);
+                require(outer->value()==page,"One click returns to the previous document");
+                const int cx=inner->center(*options);
+                mouse(nested,FL_PUSH,cx,my); mouse(nested,FL_RELEASE,cx,my);
+                require(inner->value()==options,"One click returns to the previous nested page");
+            }
+            nested.hide();
         }
         std::cout << "Docking contracts passed\n";
     }

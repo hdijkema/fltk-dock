@@ -46,10 +46,14 @@ int Tabs::handle(int event)
 {
     // FLTK 1.4 keeps tab-drag forwarding in function-static variables shared by
     // nested Fl_Tabs. Content presses belong to the native child group directly.
-    if (event == FL_PUSH && !hit_tabs_area(Fl::event_x(), Fl::event_y()))
+    if (event == FL_PUSH)
     {
-        content_press_ = true;
-        return Fl_Group::handle(event);
+        // FLTK may deliver a child's release directly to that child, bypassing
+        // this ancestor. Start each gesture afresh so a later tab release cannot
+        // inherit an old content press and require a second click.
+        content_press_ = !hit_tabs_area(Fl::event_x(), Fl::event_y());
+        if (content_press_)
+            return Fl_Group::handle(event);
     }
     if ((event == FL_DRAG || event == FL_RELEASE) && content_press_)
     {

@@ -112,3 +112,9 @@ manual desktop interaction check. macOS/Linux and clean-machine distribution
 have not been validated. The first source release tag is not published yet.
 
 See [development notes](docs/DEVELOPMENT.md) and [LICENSE](LICENSE) (LGPL 2.1).
+
+
+Version 0.2.3 fixes a lost first tab click after editing native content in nested
+pages. Each new press starts its own routing state; a child-consumed release no
+longer makes the next tab label require two clicks. Native docking/close/overflow
+semantics are retained and tested through source and installed consumers.

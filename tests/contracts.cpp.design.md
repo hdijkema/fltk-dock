@@ -9,3 +9,8 @@ A native child-only label/redraw capture must byte-match a forced full window re
 Version 0.2.2 also qualifies nested native checkbox input and non-overflow wheel
 clamping. Static consumers must rebuild with matching headers; public signatures
 and FLTK ownership/selection contracts remain unchanged.
+
+Version 0.2.3 reproduces the formerly lost first click: a checkbox or input gets
+its own release, then one press/release pair must activate the next nested or
+outer document tab. Four alternations verify the fix is per gesture, not a
+one-time focus workaround. The case fails on 0.2.2 and passes with the correction.
