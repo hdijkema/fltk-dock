@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 project(dock_installed_contracts LANGUAGES CXX)
-find_package(fltk-dock 0.2.3 CONFIG REQUIRED)
+find_package(fltk-dock 0.3.0 CONFIG REQUIRED)
 find_package(FLTK 1.4.5 CONFIG REQUIRED)
 add_executable(dock-installed-contracts ../contracts.cpp)
 target_compile_features(dock-installed-contracts PRIVATE cxx_std_17)

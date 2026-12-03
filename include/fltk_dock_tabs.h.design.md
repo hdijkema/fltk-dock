@@ -13,3 +13,7 @@ with the 0.2.2 header. GUI-thread only, children owned by native Fl_Tabs.
 Version 0.2.3 resets content routing for each new press, because a native child's
 release need not visit the tab ancestor. Public API and member layout are unchanged;
 selection/close/overflow remain native. Static consumers need the updated library.
+
+Version 0.3.0 adds a draw override and private saved active-tab color. Rebuild
+static consumers with matching headers. The requested selection color is restored
+after drawing; public geometry, input and ownership contracts remain unchanged.

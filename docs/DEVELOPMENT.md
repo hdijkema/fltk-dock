@@ -116,3 +116,10 @@ the requested content damage. Clearing the entire background on every child hove
 erased untouched cells. A strict real-window partial/full capture regression
 qualifies the correction independently; Typelior repeats it with table cells/DPI.
 Window preference utilities live separately in fltk-utils, not this docking API.
+
+## Rectangular tabs and native page clipping, 0.3.0
+
+Tabs retains Fl_Tabs selection/children/input but suppresses its redundant native
+five-pixel selection strip during draw. The custom tab painter retains the saved
+requested fill and accent. Page geometry is unchanged. The source and installed
+consumer tests check the first page pixels after switching and resizing.

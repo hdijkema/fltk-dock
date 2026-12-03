@@ -237,6 +237,47 @@ int main(int argc, char **argv)
             Fl::wait(0.01);
         require(destroyed == 4, "Host destroys docked and floating content exactly once");
         {
+            Fl_Double_Window window(420,230,"Tab page top edge");
+            auto* tabs=new TestTabs(10,10,400,210);
+            auto* first=new Fl_Group(11,40,398,179,"First");
+            first->box(FL_FLAT_BOX); first->color(fl_rgb_color(210,210,210));
+            auto* red=new Fl_Box(12,41,390,3); red->box(FL_FLAT_BOX); red->color(fl_rgb_color(220,40,30));
+            first->end();
+            auto* second=new Fl_Group(11,40,398,179,"Second");
+            second->box(FL_FLAT_BOX); second->color(fl_rgb_color(190,190,190));
+            auto* blue=new Fl_Box(12,41,390,3); blue->box(FL_FLAT_BOX); blue->color(fl_rgb_color(30,70,220));
+            second->end(); tabs->end(); window.end();
+            tabs->selection_color(FL_WHITE);
+            window.show(); Fl::check();
+            // A colored native selection border used to erase/clip these first
+            // page pixels. Check both page changes and a later resize/repaint.
+            for(int step=0; step<3; ++step)
+            {
+                auto* page=step==1 ? second : first;
+                auto* marker=step==1 ? blue : red;
+                tabs->value(page);
+                if(step==2) { tabs->resize(14,14,390,200); }
+                tabs->redraw(); Fl::check();
+                const int before_y=page->y();
+                Fl_Image_Surface surface(window.w(),window.h());
+                Fl_Surface_Device::push_current(&surface); surface.draw(&window);
+                std::unique_ptr<Fl_RGB_Image> image(surface.image());
+                Fl_Surface_Device::pop_current();
+                require(image && image->d()>=3,"Page edge render exists");
+                const int stride=image->ld() ? image->ld() : image->w()*image->d();
+                const auto* pixel=reinterpret_cast<const unsigned char*>(image->data()[0])+marker->y()*stride+(marker->x()+15)*image->d();
+                unsigned char r,g,b; Fl::get_color(marker->color(),r,g,b);
+                require(pixel[0]==r && pixel[1]==g && pixel[2]==b,"Tab painting must not cover the page's first pixels with a selection band");
+                require(page->y()==before_y && tabs->selection_color()==FL_WHITE,"Painting retains page geometry and caller-selected tab color");
+                if(argc>1 && step==2)
+                {
+                    const auto path=std::filesystem::u8path(argv[1])/"tab-page-edge.png";
+                    require(fl_write_png(path.u8string().c_str(),image.get())==0,"Page top edge render artifact");
+                }
+            }
+            window.hide();
+        }
+        {
             Fl_Double_Window nested(700,400,"Nested tab input");
             auto *outer = new TestTabs(0,0,700,400);
             auto *page = new Fl_Group(1,30,698,369,"Query");

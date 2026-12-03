@@ -8,3 +8,6 @@ A desktop is required; no OS input, clipboard, application data or database is u
 
 The installed consumer now requires fltk-dock 0.2.3 and runs the actual nested
 single-click regression through the installed static target, without source overrides.
+
+Version 0.3.0 additionally qualifies unclipped page-edge pixels through the
+installed target with matching Tabs headers/private state.

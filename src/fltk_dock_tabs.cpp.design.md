@@ -23,3 +23,12 @@ those ancestors must not carry their content flag into a later tab-label gesture
 The correction retains native selection, close buttons, keyboard and overflow,
 with the existing dock drag handling. The nested native fixture fails before the
 fix and passes after it, alternating field/checkbox input and document/output tabs.
+
+## Page-edge painting, 0.3.0
+
+Native Fl_Tabs adds a five-pixel selection strip and clips the top of the selected
+page when selection_color differs from the page background. Our rectangular tab
+already has an accent. draw saves the requested tab color, temporarily matches the
+native selection color to the selected page, then calls the native painter and
+restores it. draw_tab uses the saved color. The redundant strip and its clipping
+are suppressed without moving the page or changing the requested tab fill.

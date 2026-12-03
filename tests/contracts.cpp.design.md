@@ -14,3 +14,8 @@ Version 0.2.3 reproduces the formerly lost first click: a checkbox or input gets
 its own release, then one press/release pair must activate the next nested or
 outer document tab. Four alternations verify the fix is per gesture, not a
 one-time focus workaround. The case fails on 0.2.2 and passes with the correction.
+
+A rendered three-pixel page-edge marker must remain visible after switching
+between differently colored pages and resizing. The requested white tab color
+and page position must survive each draw. tab-page-edge.png records the fixture.
+The same test runs from the installed SDK; windows/data are synthetic.

@@ -17,6 +17,9 @@ class Tabs : public Fl_Tabs
     int handle(int) override;
 
   protected:
+    // Keep FLTK's page/overflow drawing without its extra colored selection band.
+    // The requested tab fill is retained separately; pages are not moved or clipped.
+    void draw() override;
     void draw_tab(int, int, int, int, Fl_Widget *, int, int) override;
     int hit_close(Fl_Widget *, int, int) override;
     int tab_positions() override;
@@ -25,5 +28,6 @@ class Tabs : public Fl_Tabs
     int press_x_ = 0, press_y_ = 0;
     bool moved_ = false;
     bool content_press_ = false;
+    Fl_Color active_tab_color_ = FL_BACKGROUND2_COLOR;
 };
 } // namespace fltk_dock

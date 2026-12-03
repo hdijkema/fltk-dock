@@ -13,3 +13,6 @@ and FLTK ownership/selection contracts remain unchanged.
 Version 0.2.3 qualifies single-click selection after native nested child input.
 The installed package consumer requires that patch and runs the same native
 contract suite, including docking/drag/close and wheel regression scenarios.
+
+Version 0.3.0 records the Tabs private-layout addition. The installed consumer
+requires matching headers/library and repeats the native page-edge regression.

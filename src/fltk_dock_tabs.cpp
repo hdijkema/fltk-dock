@@ -107,6 +107,19 @@ int Tabs::handle(int event)
     return handled;
 }
 
+// FLTK's colored selection border bleeds five pixels into the child area. Our
+// tabs already mark selection, so let its page painter use the actual page fill
+// while keeping the caller's requested color for the custom tab painter.
+void Tabs::draw()
+{
+    const Fl_Color requested = selection_color();
+    active_tab_color_ = requested;
+    if (auto *page = value())
+        selection_color(page->color());
+    Fl_Tabs::draw();
+    selection_color(requested);
+}
+
 // Draw each tab inside FLTK's tab clipping region; no platform theme or widget ownership is changed.
 void Tabs::draw_tab(int x1, int, int width, int height, Fl_Widget *page, int flags, int)
 {
@@ -114,7 +127,7 @@ void Tabs::draw_tab(int x1, int, int width, int height, Fl_Widget *page, int fla
     const bool selected = page == value();
     const int top = height >= 0 ? y() : y() + h() + height;
     height = std::abs(height);
-    const Fl_Color background = selected ? selection_color() : color();
+    const Fl_Color background = selected ? active_tab_color_ : color();
     fl_color(background);
     fl_rectf(x1, top + 1, width, height);
     fl_color(fl_color_average(color(), labelcolor(), 0.7f));
