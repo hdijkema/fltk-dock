@@ -89,9 +89,12 @@ void Panel::draw()
         const int right = x() + w() - 14, middle = y() + title_height / 2;
         fl_line(right - 3, middle - 3, right + 3, middle + 3);
         fl_line(right - 3, middle + 3, right + 3, middle - 3);
-        fl_rect(right - 28, middle - 4, 9, 8);
         if (!is_floating())
-            fl_line(right - 25, middle - 7, right - 16, middle - 7);
+            fl_rect(right - 25, middle - 7, 9, 8);
+        fl_color(color());
+        fl_rectf(right - 28, middle - 4, 9, 8);
+        fl_color(labelcolor());
+        fl_rect(right - 28, middle - 4, 9, 8);
     }
     draw_children();
 }

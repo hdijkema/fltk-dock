@@ -111,10 +111,19 @@ into the build directory. These are programmatic GUI tests, not a completed
 manual desktop interaction check. macOS/Linux and clean-machine distribution
 have not been validated. The first source release tag is not published yet.
 
-See [development notes](docs/DEVELOPMENT.md) and [LICENSE](LICENSE) (LGPL 2.1).
+See [development notes](docs/DEVELOPMENT.md) and [LICENSE](LICENSE) (LGPL 2.0 + FLTK exception).
 
 
 Version 0.2.3 fixes a lost first tab click after editing native content in nested
 pages. Each new press starts its own routing state; a child-consumed release no
 longer makes the next tab label require two clicks. Native docking/close/overflow
 semantics are retained and tested through source and installed consumers.
+
+## Project license
+
+Original project code is licensed under **LGPL-2.0-only WITH FLTK-exception**, matching
+FLTK's LGPL version 2 plus its exception. See [LICENSE](LICENSE) for the full
+grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
+
+fltk-dock is based in part on the work of the
+[FLTK project](https://www.fltk.org/).
